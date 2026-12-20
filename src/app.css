@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+	--bg-main: #f8fafc;
+	--bg-card: #ffffff;
+	--bg-sidebar: #ffffff;
+	--bg-sidebar-hover: #f1f5f9;
+	--text-main: #0f172a;
+	--text-secondary: #64748b;
+	--border-main: #e2e8f0;
+}
+.dark {
+	--bg-main: #09090b;
+	--bg-card: #121215;
+	--bg-sidebar: #09090b;
+	--bg-sidebar-hover: #1f1f23;
+	--text-main: #fafafa;
+	--text-secondary: #a1a1aa;
+	--border-main: #27272a;
+}
+
+@theme inline {
+	--color-main: var(--bg-main);
+	--color-sidebar: var(--bg-sidebar);
+	--color-ink: var(--text-main);
+	--color-ink-muted: var(--text-secondary);
+	--color-line: var(--border-main);
+	--color-hover-sidebar: var(--bg-sidebar-hover);
+    --color-card: var(--bg-card);
+}
+
+@layer base {
+	body {
+		@apply bg-main text-ink;
+	}
+
+	.sidebar-button {
+    	@apply rounded hover:bg-hover-sidebar text-ink-muted;
+    }
+
+    .sidebar-button a,
+	.sidebar-button button {
+    	@apply flex items-center gap-2 p-2 w-full;
+    }
+
+	.settings-section {
+		@apply border border-line rounded-lg p-4 my-5 shadow-xl;
+	}
+
+	.settings-section h1,
+	.settings-section h2 {
+		@apply font-semibold;
+	}
+
+	.settings-section p {
+		@apply text-ink-muted;
+	}
+
+	.option {
+		@apply flex items-center justify-between gap-4 py-3;
+	}
+
+	.options hr {
+		@apply border-0 border-t border-ink-muted;
+	}
+
+	.select {
+		@apply border-0 shadow-xs p-2 rounded-xl bg-[#F1F2F3] dark:bg-zinc-800;
+	}
+
+	.select label {
+		@apply cursor-pointer px-2 py-1 rounded-lg select-none hover:text-gray-900 dark:hover:text-white has-[:checked]:bg-white has-[:checked]:text-gray-950 has-[:checked]:shadow-sm dark:has-[:checked]:bg-zinc-950 dark:has-[:checked]:text-white;
+	}
+}
