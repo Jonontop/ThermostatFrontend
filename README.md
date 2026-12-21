@@ -1,56 +1,65 @@
-# sv
+# Thermostat Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+This is the web app for the smart thermostat project. It is a SvelteKit app with
+Svelte 5, Tailwind CSS, Chart.js and Clerk for sign in.
 
-## Creating a project
+It shows a dashboard of all thermostats, a detail page for each thermostat
+(temperature, target temperature, mode, graph, device settings) and a settings page.
 
-If you're seeing this, you've probably already done this step. Congrats!
+The app reads its data from the Thermostat Backend API at `http://localhost:8000`.
+Start the backend first.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Requirements
 
-To recreate this project with the same configuration:
+- Node.js 20 or newer (with npm)
+- A Clerk account for sign in
 
-```sh
-# recreate this project
-npx sv@1.0.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" --install npm frontend
-```
+## Setup
 
-## Adding features
-
-Add features to your project with `sv add`:
+Install the packages:
 
 ```sh
-npx sv add
+npm install
 ```
 
-For example, to add Tailwind CSS:
+Create a `.env` file in this folder with your Clerk keys:
 
 ```sh
-npx sv add tailwindcss
+PUBLIC_CLERK_PUBLISHABLE_KEY=your-publishable-key
+CLERK_SECRET_KEY=your-secret-key
+PUBLIC_CLERK_SIGN_IN_URL=/auth/sign-in
+PUBLIC_CLERK_SIGN_UP_URL=/auth/sign-up
 ```
 
-## Developing
+Do not commit this file. It is already in `.gitignore`.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Run
+
+Start the backend, then start the dev server:
 
 ```sh
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Open the link the terminal shows (usually `http://localhost:5173`).
 
-To create a production version of your app:
+## Checks and build
 
 ```sh
-npm run build
+npm run check   # type check with svelte-check
+npm run lint    # prettier and eslint
+npm test        # unit tests with vitest
+npm run build   # production build
 ```
 
-You can preview the production build with `npm run preview`.
+## Main folders
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `src/routes/`: pages. `/` is the landing page, `/dashboard` is the thermostat
+  list, `/thermostat/[id]` is one thermostat, `/settings` is the settings page and
+  `/auth/[...slug]` is the Clerk sign in page.
+- `src/routes/+layout.server.ts`: loads the device list from the backend for every page.
+- `src/lib/components/`: layout components (sidebar, navigation) and thermostat
+  components (card, add dialog, automation, temperature graph).
+- `src/lib/time.ts`: helper functions for time formatting.
+- `src/lib/theme.svelte.ts`: light and dark theme state.
+- `src/hooks.server.ts`: Clerk server hook for sign in.

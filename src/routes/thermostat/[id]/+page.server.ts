@@ -1,3 +1,4 @@
+// Load one thermostat from the backend API by its id.
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 

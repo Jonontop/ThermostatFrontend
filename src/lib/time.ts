@@ -1,3 +1,4 @@
+// Convert an ISO date string to a UTC clock time like "15:28:00".
 export function isoToUtcTime(isoString: string): string {
 	const date = new Date(isoString);
 	return new Intl.DateTimeFormat('en-GB', {
@@ -22,6 +23,8 @@ export interface TimeDifference {
 	formatted: string;
 }
 
+// Return the time between now and an ISO date string, split into units.
+// Returns null when the input is not a valid date.
 export function getTimeDifferenceFromNow(
 	isoString: string,
 	nowMs: number = Date.now()
