@@ -12,7 +12,6 @@ export function isoToUtcTime(isoString: string): string {
 
 //isoToUtcTime('2026-11-22T15:28:00Z'); // "15:28:00"
 
-
 export interface TimeDifference {
 	diffMs: number;
 	isFuture: boolean;
@@ -53,12 +52,7 @@ export function getTimeDifferenceFromNow(
 		unitValue = `${days}d`;
 	}
 
-	const formatted =
-		absSeconds < 5
-			? 'just now'
-			: isFuture
-				? `in ${unitValue}`
-				: `${unitValue} ago`;
+	const formatted = absSeconds < 5 ? 'just now' : isFuture ? `in ${unitValue}` : `${unitValue} ago`;
 
 	return {
 		diffMs,

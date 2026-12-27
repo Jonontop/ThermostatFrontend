@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -28,7 +28,7 @@
 	--color-ink-muted: var(--text-secondary);
 	--color-line: var(--border-main);
 	--color-hover-sidebar: var(--bg-sidebar-hover);
-    --color-card: var(--bg-card);
+	--color-card: var(--bg-card);
 }
 
 @layer base {
@@ -37,13 +37,13 @@
 	}
 
 	.sidebar-button {
-    	@apply rounded hover:bg-hover-sidebar text-ink-muted;
-    }
+		@apply rounded hover:bg-hover-sidebar text-ink-muted;
+	}
 
-    .sidebar-button a,
+	.sidebar-button a,
 	.sidebar-button button {
-    	@apply flex items-center gap-2 p-2 w-full;
-    }
+		@apply flex items-center gap-2 p-2 w-full;
+	}
 
 	.settings-section {
 		@apply border border-line rounded-lg p-4 my-5 shadow-xl;
