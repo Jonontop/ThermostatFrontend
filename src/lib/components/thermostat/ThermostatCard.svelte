@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TimeDifference } from '#lib/time';
+	import type { TimeDifference } from '#lib/time.ts';
 
 	interface Thermostat {
 		id: string | number;
@@ -11,13 +11,11 @@
 
 	let {
 		thermostat,
-		last_seen,
+		last_seen
 	}: {
 		thermostat: Thermostat;
 		last_seen: TimeDifference | null;
 	} = $props();
-
-
 
 	const time = $derived.by(() => {
 		if (!last_seen) return 'Unknown';
@@ -41,15 +39,14 @@
 		targetTemp = Math.min(30, Math.max(10, current + delta));
 
 		const params = new URLSearchParams({
-				device_id: String(thermostat.id),
-				target_temperature: String(targetTemp),
-				//mode: 'auto', // mode needs to be implemented in the future, for now we just set it to auto
-			});
+			device_id: String(thermostat.id),
+			target_temperature: String(targetTemp)
+			//mode: 'auto', // mode needs to be implemented in the future, for now we just set it to auto
+		});
 
 		fetch(`http://localhost:8000/devices/thermostat?${params.toString()}`, {
-			method: 'POST',
-		});	
-
+			method: 'POST'
+		});
 	}
 </script>
 
@@ -61,9 +58,13 @@
 		</div>
 
 		{#if thermostat.is_online}
-			<p class="rounded-full bg-green-500/10 px-2.5 py-0.5 text-sm font-medium text-green-500">· Online</p>
+			<p class="rounded-full bg-green-500/10 px-2.5 py-0.5 text-sm font-medium text-green-500">
+				· Online
+			</p>
 		{:else}
-			<p class="rounded-full bg-red-500/10 px-2.5 py-0.5 text-sm font-medium text-red-500">· Offline</p>
+			<p class="rounded-full bg-red-500/10 px-2.5 py-0.5 text-sm font-medium text-red-500">
+				· Offline
+			</p>
 		{/if}
 	</header>
 
@@ -71,7 +72,9 @@
 		<p class="pt-6 text-6xl font-semibold tabular-nums">
 			{thermostat.temperature_readings[0]?.temperature ?? '--'}°C
 		</p>
-		<p class="mt-1 text-ink-muted">Target: <span class="font-semibold text-ink">{thermostat.target_temp}°C</span></p>
+		<p class="mt-1 text-ink-muted">
+			Target: <span class="font-semibold text-ink">{thermostat.target_temp}°C</span>
+		</p>
 	</section>
 
 	<section class="flex items-center gap-4 py-8">
@@ -79,13 +82,15 @@
 			type="button"
 			onclick={() => stepTemp(-0.5)}
 			class="rounded-full bg-gray-200 px-4 py-2 font-semibold text-gray-700 transition hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-		>-</button>
+			>-</button
+		>
 		<p class="flex-1 text-center text-lg font-medium tabular-nums">{targetTemp}°C</p>
 		<button
 			type="button"
 			onclick={() => stepTemp(0.5)}
 			class="rounded-full bg-gray-200 px-4 py-2 font-semibold text-gray-700 transition hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-		>+</button>
+			>+</button
+		>
 	</section>
 
 	<hr class="border-line" />
@@ -95,6 +100,7 @@
 		<a
 			href="/thermostat/{thermostat.id}"
 			class="rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600"
-		>Open →</a>
+			>Open →</a
+		>
 	</footer>
 </article>

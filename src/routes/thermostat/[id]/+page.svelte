@@ -1,13 +1,15 @@
 <script lang="ts">
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/layout/Sidebar.svelte';
 	import Navigation from '#lib/components/layout/Navigation.svelte';
 	import TemperatureGraph from '#lib/components/thermostat/TemperatureGraph.svelte';
-	import { getTimeDifferenceFromNow, type TimeDifference } from '#lib/time';
+	import { getTimeDifferenceFromNow, type TimeDifference } from '#lib/time.ts';
 	import ThermostatAdd from '#lib/components/thermostat/ThermostatAdd.svelte';
 	import ThermostatAutomation from '#lib/components/thermostat/ThermostatAutomation.svelte';
 
 	interface TemperatureReading {
 		temperature: number;
+		recorded_at: string;
 	}
 
 	interface Thermostat {
@@ -15,7 +17,7 @@
 		name: string;
 		room: string;
 		is_online: boolean;
-        target_temp: number|null;
+		target_temp: number | null;
 		mode: 'heat' | 'auto' | 'cool' | 'off';
 		last_seen_at: string;
 		temperature_readings?: TemperatureReading[];
@@ -38,7 +40,6 @@
 			selectedMode = thermostat.mode;
 		}
 	});
-	
 
 	const time = $derived.by(() => {
 		if (!last_seen) return 'Unknown';
@@ -48,33 +49,34 @@
 		return `${last_seen.seconds}s ago`;
 	});
 
-	const latestTemp = $derived(thermostat.temperature_readings[0]?.temperature ?? '--');
+	const latestTemp = $derived(thermostat?.temperature_readings?.[0]?.temperature ?? '--');
 	let targetTemp = $derived(thermostat?.target_temp ?? null);
 
 	function stepTemp(delta: number) {
+		if (!thermostat) return;
 		const current = targetTemp ?? 20;
 		targetTemp = Math.min(30, Math.max(10, current + delta));
 		document.getElementById('heating-info')!.textContent = `Heating to ${targetTemp}°C`;
 		document.getElementById('target-temp')!.textContent = `Target: ${targetTemp}°C`;
-		const params = new URLSearchParams({
-				device_id: String(thermostat.id),
-				target_temperature: String(targetTemp),
-				//mode: selectedMode.toLowerCase(),
-			});
+		const params = new SvelteURLSearchParams({
+			device_id: String(thermostat.id),
+			target_temperature: String(targetTemp)
+			//mode: selectedMode.toLowerCase(),
+		});
 
 		fetch(`http://localhost:8000/devices/thermostat?${params.toString()}`, {
-			method: 'POST',
-		});	
+			method: 'POST'
+		});
 	}
 
 	function saveSettings() {
 		if (!thermostat) return;
-		
+
 		const nameInput = document.getElementById('name') as HTMLInputElement;
 		const roomInput = document.getElementById('room') as HTMLInputElement;
 
-		const params = new URLSearchParams({
-			device_id: String(thermostat.id),
+		const params = new SvelteURLSearchParams({
+			device_id: String(thermostat.id)
 		});
 
 		if (nameInput.value.trim() !== '' && nameInput.value.trim() !== thermostat.name) {
@@ -85,9 +87,8 @@
 			params.append('room', roomInput.value.trim());
 		}
 
-
 		fetch(`http://localhost:8000/devices/thermostat?${params.toString()}`, {
-			method: 'POST',
+			method: 'POST'
 		});
 	}
 
@@ -96,10 +97,10 @@
 
 		if (!thermostat) return;
 
-		const params = new URLSearchParams({
+		const params = new SvelteURLSearchParams({
 			device_id: String(thermostat.id),
 			//target_temperature: String(targetTemp ?? 20),
-			mode: selectedMode,
+			mode: selectedMode
 		});
 
 		try {
@@ -120,7 +121,7 @@
 </script>
 
 <div class="flex min-h-screen">
-	<Sidebar {data} onAddThermostat={() => showAddThermostat = true} />
+	<Sidebar {data} onAddThermostat={() => (showAddThermostat = true)} />
 
 	<div class="flex flex-1 flex-col">
 		<Navigation />
@@ -151,7 +152,9 @@
 
 						<section>
 							<p class="pt-6 text-6xl font-bold">{latestTemp ?? '--'}°C</p>
-							<p class="text-gray-500" id="target-temp">Target: {thermostat?.target_temp ?? '--'}°C</p>
+							<p class="text-gray-500" id="target-temp">
+								Target: {thermostat?.target_temp ?? '--'}°C
+							</p>
 						</section>
 
 						<section class="flex items-start gap-4 py-10">
@@ -159,13 +162,15 @@
 								type="button"
 								onclick={() => stepTemp(-0.5)}
 								class="rounded-full bg-gray-200 px-4 py-2 font-semibold text-gray-700 transition hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-							>-</button>
+								>-</button
+							>
 							<p class="flex-1 text-center text-lg font-medium tabular-nums">{targetTemp}°C</p>
 							<button
 								type="button"
 								onclick={() => stepTemp(0.5)}
 								class="rounded-full bg-gray-200 px-4 py-2 font-semibold text-gray-700 transition hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-							>+</button>
+								>+</button
+							>
 						</section>
 					</article>
 
@@ -178,7 +183,9 @@
 
 						<section class="pt-6">
 							<p class="text-2xl font-bold">Heating</p>
-							<p class="pt-2 text-gray-500" id="heating-info">Heating to {thermostat.target_temp}°C</p>
+							<p class="pt-2 text-gray-500" id="heating-info">
+								Heating to {thermostat.target_temp}°C
+							</p>
 						</section>
 
 						<section class="pt-6">
@@ -187,7 +194,8 @@
 					</article>
 				</section>
 
-				<!-- Mode --> <!-- Mode needs to be implemented -->
+				<!-- Mode -->
+				<!-- Mode needs to be implemented -->
 				<section class="grid grid-cols-1 gap-4 pt-5 md:grid-cols-3">
 					<article class="rounded-lg bg-card p-4 shadow">
 						<header>
@@ -205,7 +213,7 @@
 										'rounded-full px-4 py-2 font-medium transition',
 										selectedMode.toLowerCase() == mode
 											? 'bg-orange-500 text-white cursor-default'
-											: 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700',
+											: 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'
 									]}
 								>
 									{mode}
@@ -215,7 +223,7 @@
 					</article>
 					<!-- Temperature Graph --><!-- Height of this element needs to be fixed -->
 					<div class="md:col-span-2">
-						<TemperatureGraph data={thermostat.temperature_readings} />
+						<TemperatureGraph data={thermostat.temperature_readings ?? []} />
 					</div>
 				</section>
 
@@ -223,7 +231,6 @@
 					<div class="col-span-12">
 						<ThermostatAutomation />
 					</div>
-					
 				</section>
 				<!-- Additional information -->
 				<section class="grid grid-cols-1 gap-4 py-5 md:grid-cols-2">
@@ -234,7 +241,7 @@
 						</header>
 
 						<section class="pt-5">
-							<label class="block pb-2 font-semibold">Device Name</label>
+							<label class="block pb-2 font-semibold" for="name">Device Name</label>
 							<input
 								type="text"
 								class="w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
@@ -242,11 +249,11 @@
 								id="name"
 							/>
 							<!-- rooms needs to be implemented -->
-							<label class="block pt-4 pb-2 font-semibold">Room</label>
+							<label class="block pt-4 pb-2 font-semibold" for="room">Room</label>
 							<input
 								type="text"
 								class="w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
-								value="{thermostat.room}"
+								value={thermostat.room}
 								id="room"
 							/>
 							<hr />
@@ -280,7 +287,5 @@
 </div>
 
 {#if showAddThermostat}
-    <ThermostatAdd
-        onClose={() => showAddThermostat = false}
-    />
+	<ThermostatAdd onClose={() => (showAddThermostat = false)} />
 {/if}
