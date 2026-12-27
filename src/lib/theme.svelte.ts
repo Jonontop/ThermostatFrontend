@@ -15,6 +15,8 @@ export function toggleDarkMode(): void {
 		document.documentElement.classList.toggle('dark', theme.darkMode);
 		try {
 			localStorage.setItem('darkMode', theme.darkMode ? 'dark' : 'light');
-		} catch {}
+		} catch {
+			// Ignore storage errors (for example, private browsing mode).
+		}
 	}
 }
