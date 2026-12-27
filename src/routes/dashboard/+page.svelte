@@ -4,10 +4,18 @@
 	import Navigation from '#lib/components/layout/Navigation.svelte';
 	import ThermostatCard from '#lib/components/thermostat/ThermostatCard.svelte';
 	import ThermostatAdd from '#lib/components/thermostat/ThermostatAdd.svelte';
-	import { getTimeDifferenceFromNow } from '#lib/time';
-	
+	import { getTimeDifferenceFromNow } from '#lib/time.ts';
 
-	let { data } = $props();
+	interface DashboardThermostat {
+		id: string | number;
+		name: string;
+		is_online: boolean;
+		target_temp: number | null;
+		last_seen_at: string;
+		temperature_readings: { temperature: number }[];
+	}
+
+	let { data }: { data: { thermostats?: DashboardThermostat[]; userId?: string } } = $props();
 	let refreshing = $state(false);
 
 	const thermostats = $derived(data.thermostats ?? []);
@@ -27,7 +35,7 @@
 </script>
 
 <div class="flex min-h-screen bg-main text-ink">
-	<Sidebar {data} onAddThermostat={() => showAddThermostat = true} />
+	<Sidebar {data} onAddThermostat={() => (showAddThermostat = true)} />
 
 	<div class="flex flex-1 flex-col">
 		<Navigation />
@@ -104,7 +112,5 @@
 </div>
 
 {#if showAddThermostat}
-    <ThermostatAdd
-        onClose={() => showAddThermostat = false}
-    />
+	<ThermostatAdd onClose={() => (showAddThermostat = false)} />
 {/if}
