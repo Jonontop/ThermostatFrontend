@@ -22,7 +22,6 @@
 		last_seen_at: string;
 		temperature_readings?: TemperatureReading[];
 	}
-
 	let { data }: { data: { thermostat?: Thermostat[] } } = $props();
 	//console.log('Thermostat page data:', data);
 	const thermostat = $derived(data.thermostat?.at(-1) ?? null);
